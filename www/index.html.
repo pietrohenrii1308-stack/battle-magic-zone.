@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090f18"><title>Battle Magic Zone — Última Zona</title>
+<style>
+*{box-sizing:border-box;touch-action:none}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d14;color:#eaf2ff;font-family:Arial,sans-serif}
+#game{display:block;width:100vw;height:100vh;background:#101b20}
+.hud{position:absolute;inset:0;pointer-events:none}.top{display:flex;justify-content:space-between;gap:8px;padding:12px}
+.panel{background:#07111ddd;border:1px solid #4a6477;border-radius:12px;padding:8px 11px;box-shadow:0 4px 18px #0008;font-size:12px}
+.brand{font-weight:900;letter-spacing:1.5px;color:#9ee7ff}.stat{font-weight:bold;font-size:15px;margin-top:3px}
+.bars{width:130px;height:7px;background:#293743;border-radius:9px;overflow:hidden;margin-top:5px}.fill{height:100%;background:#39d98a;width:100%}
+#ammoFill{background:#ffc857}#wave{color:#ffc857}.bottom{position:absolute;bottom:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:end}
+#stick{width:126px;height:126px;border:2px solid #c7e8ff88;border-radius:50%;background:#142b3b99;pointer-events:auto;position:relative}
+#nub{position:absolute;width:52px;height:52px;left:35px;top:35px;border-radius:50%;background:#b9eaff99;border:2px solid #e8f7ff}
+.actions{display:flex;gap:10px;align-items:end;pointer-events:auto}
+.action{border:1px solid #d9f3ff88;color:white;background:#132a3ddd;border-radius:50%;width:66px;height:66px;font-weight:bold;font-size:11px}
+.action.fire{width:82px;height:82px;background:#a83232dd;border-color:#ffaaaa;font-size:14px}
+#reload{border-radius:14px;width:58px;height:42px}
+#overlay{position:absolute;inset:0;background:#050a10eF;display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+.card{width:min(440px,100%);background:linear-gradient(145deg,#152b3b,#0a121d);border:1px solid #5c8299;border-radius:20px;padding:24px;text-align:center;box-shadow:0 15px 60px #000}
+h1{margin:0 0 8px;font-size:30px;letter-spacing:2px}h1 span{color:#78dfff}.sub{color:#a8bdca;line-height:1.5;font-size:14px}
+.primary{background:#1f9dca;color:white;border:0;border-radius:12px;padding:14px 22px;font-weight:900;font-size:15px;margin:8px 4px}
+.secondary{background:#24394b;color:#eaf2ff;border:1px solid #567083;border-radius:10px;padding:10px 14px;margin:5px}
+#shop{display:none;position:absolute;inset:0;z-index:4;background:#06101aee;align-items:center;justify-content:center;padding:18px}
+.shopcard{width:min(420px,100%);background:#122434;border:1px solid #64839a;border-radius:18px;padding:20px}
+.upgrade{display:flex;justify-content:space-between;align-items:center;background:#1c3446;padding:12px;border-radius:10px;margin:8px 0;gap:8px}
+.upgrade button{background:#2396bd;border:0;color:white;border-radius:8px;padding:9px;font-weight:bold}
+.hint{font-size:11px;color:#a8bdca;margin-top:10px}
+#toast{position:absolute;top:90px;left:50%;transform:translateX(-50%);background:#06111ddd;border:1px solid #8bdfff;padding:9px 14px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none}
+@media(min-width:800px){.bottom{max-width:850px;margin:auto;left:0;right:0}.panel{font-size:14px}}
+</style></head>
+<body>
+<canvas id="game"></canvas>
+<div class="hud">
+ <div class="top">
+  <div class="panel"><div class="brand">BATTLE MAGIC ZONE</div><div>VIPER-01 · OPERADOR</div><div class="stat">VIDA <span id="hp">100</span></div><div class="bars"><div class="fill" id="hpFill"></div></div></div>
+  <div class="panel" style="text-align:right"><div>ONDA <span id="wave">1</span></div><div class="stat"><span id="ammo">30</span> / <span id="reserve">120</span></div><div class="bars"><div class="fill" id="ammoFill"></div></div><div>MOEDAS: <b id="coins">0</b></div></div>
+ </div>
+ <div class="bottom">
+  <div id="stick"><div id="nub"></div></div>
+  <div class="actions">
+   <button class="action" id="reload">RECARREGAR</button>
+   <button class="action" id="jump">PULAR</button>
+   <button class="action fire" id="fire">ATIRAR</button>
+  </div>
+ </div>
+</div>
+<div id="toast"></div>
+<div id="overlay"><div class="card"><h1>ÚLTIMA <span>ZONA</span></h1><div class="sub">Sobreviva às ondas infinitas na arena abandonada.<br>Viper-01 está equipado com um fuzil padrão.</div><p style="color:#8ee4ff;font-weight:bold">3 CLASSES DE INIMIGOS · IA DE COMBATE</p><button class="primary" id="start">ENTRAR NA ARENA</button><div><button class="secondary" id="openShop">LOJA</button><button class="secondary" id="how">CONTROLES</button></div><div class="hint">No celular: joystick para mover e ATIRAR para atacar. No PC: WASD + mouse.</div></div></div>
+<div id="shop"><div class="shopcard"><h2>LOJA DE SUPRIMENTOS</h2><p>Moedas: <b id="shopCoins">0</b></p>
+ <div class="upgrade"><span>+25 de vida</span><button data-buy="health">50 moedas</button></div>
+ <div class="upgrade"><span>Fuzil rápido</span><button data-buy="damage">80 moedas</button></div>
+ <div class="upgrade"><span>Carregador +10</span><button data-buy="ammo">40 moedas</button></div>
+ <button class="primary" id="closeShop">VOLTAR À ARENA</button></div></div>
+<script>
+(()=> {
+const c=document.getElementById('game'),ctx=c.getContext('2d');let W,H,dpr,player,enemies=[],bullets=[],particles=[],keys={},running=false,gameOver=false,wave=1,kills=0,coins=0,ammo=30,reserve=120,hp=100,maxHp=100,damage=25,fireRate=280,lastShot=0,reloading=false,lastTime=0,spawnTimer=0,move={x:0,y:0},aim={x:1,y:0},pointerDown=false;
+const $=id=>document.getElementById(id);
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function reset(){player={x:W/2,y:H/2,r:15,speed:205,inv:0};enemies=[];bullets=[];particles=[];wave=1;kills=0;ammo=30;reserve=120;hp=100;maxHp=100;damage=25;running=true;gameOver=false;spawnTimer=0;lastTime=performance.now();$('overlay').style.display='none';$('shop').style.display='none';requestAnimationFrame(loop);toast('Onda 1 — sobreviva!')}
+function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.opacity=0,1500)}
+function spawn(){let a=Math.random()*Math.PI*2,dist=Math.max(W,H)*.62;let types=[{r:13,hp:45,s:72,col:'#e6a14b',d:9},{r:17,hp:90,s:48,col:'#b94b55',d:15},{r:10,hp:28,s:112,col:'#9c78db',d:7}];let t=types[Math.min(2,Math.floor(Math.random()*Math.min(3,1+wave/2)))];enemies.push({x:player.x+Math.cos(a)*dist,y:player.y+Math.sin(a)*dist,...t,max:t.hp,hit:0})}
+function shoot(){if(!running||ammo<=0||reloading)return;if(performance.now()-lastShot<fireRate)return;lastShot=performance.now();ammo--;let target=enemies.reduce((best,e)=>{let d=Math.hypot(e.x-player.x,e.y-player.y);return d<(best?.d??Infinity)?{e,d}:best},null);let dx=aim.x,dy=aim.y;if(target){dx=(target.e.x-player.x)/target.d;dy=(target.e.y-player.y)/target.d;aim={x:dx,y:dy}}bullets.push({x:player.x+dx*18,y:player.y+dy*18,vx:dx*570,vy:dy*570,life:1.1,damage});updateHud()}
+function reload(){if(reloading||ammo===30||reserve<=0)return;reloading=true;toast('Recarregando...');setTimeout(()=>{let n=Math.min(30-ammo,reserve);ammo+=n;reserve-=n;reloading=false;updateHud()},1100)}
+function updateHud(){$('hp').textContent=Math.ceil(hp);$('hpFill').style.width=(hp/maxHp*100)+'%';$('ammo').textContent=ammo;$('reserve').textContent=reserve;$('ammoFill').style.width=(ammo/30*100)+'%';$('wave').textContent=wave;$('coins').textContent=coins;$('shopCoins').textContent=coins}
+function loop(now){if(!running)return;let dt=Math.min((now-lastTime)/1000,.04);lastTime=now;update(dt);draw();requestAnimationFrame(loop)}
+function update(dt){let dx=move.x+(keys.a||keys.ArrowLeft?-1:0)+(keys.d||keys.ArrowRight?1:0),dy=move.y+(keys.w||keys.ArrowUp?-1:0)+(keys.s||keys.ArrowDown?1:0),len=Math.hypot(dx,dy);if(len){dx/=len;dy/=len;player.x+=dx*player.speed*dt;player.y+=dy*player.speed*dt;if(!pointerDown)aim={x:dx,y:dy}}
+player.x=Math.max(28,Math.min(W-28,player.x));player.y=Math.max(110,Math.min(H-35,player.y));player.inv=Math.max(0,player.inv-dt);
+spawnTimer-=dt;if(spawnTimer<=0&&enemies.length<Math.min(5+wave*2,22)){spawn();spawnTimer=Math.max(.32,1.25-wave*.035)}
+for(let e of enemies){let vx=player.x-e.x,vy=player.y-e.y,d=Math.hypot(vx,vy)||1;e.x+=vx/d*e.s*dt;e.y+=vy/d*e.s*dt;if(d<e.r+player.r&&player.inv<=0){hp-=e.d;player.inv=.6;updateHud();if(hp<=0){endGame();return}}}
+for(let b of bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;for(let e of enemies){if(e.hp>0&&Math.hypot(e.x-b.x,e.y-b.y)<e.r+5){e.hp-=b.damage;b.life=0;e.hit=.12;if(e.hp<=0){coins+=10+wave;kills++;for(let i=0;i<7;i++)particles.push({x:e.x,y:e.y,vx:(Math.random()-.5)*150,vy:(Math.random()-.5)*150,life:.45,col:e.col})}break}}}
+bullets=bullets.filter(b=>b.life>0);enemies=enemies.filter(e=>e.hp>0);for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}particles=particles.filter(p=>p.life>0);
+if(kills>=wave*7){wave++;kills=0;toast('Onda '+wave+' — inimigos mais fortes!');hp=Math.min(maxHp,hp+12);reserve+=15;updateHud()}updateHud()}
+function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#182a29';ctx.fillRect(0,0,W,H);let grid=48;ctx.strokeStyle='#a6c6b51a';ctx.lineWidth=1;for(let x=0;x<W;x+=grid){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=grid){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+for(let i=0;i<9;i++){let x=(i*137+47)%W,y=(i*211+95)%H;ctx.fillStyle='#0b171b';ctx.fillRect(x,y,35,18);ctx.fillStyle='#39524a';ctx.fillRect(x+4,y+3,27,4)}
+for(let b of bullets){ctx.fillStyle='#ffe28a';ctx.beginPath();ctx.arc(b.x,b.y,4,0,7);ctx.fill()}
+for(let e of enemies){ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(e.x,e.y+e.r,e.r*1.2,5,0,0,7);ctx.fill();ctx.fillStyle=e.col;ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(e.x-5,e.y-3,3,3);ctx.fillRect(e.x+3,e.y-3,3,3);ctx.fillStyle='#250d12';ctx.fillRect(e.x-e.r,e.y-e.r-9,e.r*2,4);ctx.fillStyle='#ed5360';ctx.fillRect(e.x-e.r,e.y-e.r-9,e.r*2*Math.max(0,e.hp/e.max),4)}
+for(let p of particles){ctx.globalAlpha=Math.max(0,p.life*2);ctx.fillStyle=p.col;ctx.fillRect(p.x,p.y,4,4)}ctx.globalAlpha=1;
+if(player){ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(player.x,player.y+17,17,6,0,0,7);ctx.fill();ctx.save();ctx.translate(player.x,player.y);ctx.rotate(Math.atan2(aim.y,aim.x));ctx.fillStyle='#253d4b';ctx.fillRect(-10,-13,23,26);ctx.fillStyle='#9bd8e6';ctx.fillRect(0,-7,20,14);ctx.fillStyle='#b9c9d0';ctx.fillRect(10,-3,22,6);ctx.fillStyle='#17242c';ctx.fillRect(-7,-9,8,18);ctx.restore();if(player.inv>0){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(player.x,player.y,22,0,7);ctx.stroke()}}
+ctx.fillStyle='#e7f4ed';ctx.font='12px Arial';ctx.fillText('ELIMINAÇÕES: '+(wave-1)*7+kills,14,H-155)}
+function endGame(){running=false;gameOver=true;$('overlay').style.display='flex';$('overlay').querySelector('h1').innerHTML='FIM DE <span>JOGO</span>';$('overlay').querySelector('.sub').innerHTML='Você chegou à onda '+wave+'.<br>Eliminações: '+((wave-1)*7+kills)+' · Moedas: '+coins;$('start').textContent='JOGAR NOVAMENTE';}
+$('start').onclick=()=>{if(!running)reset()};$('openShop').onclick=()=>{$('overlay').style.display='none';$('shop').style.display='flex';updateHud()};$('closeShop').onclick=()=>{$('shop').style.display='none';if(!running)$('overlay').style.display='flex'};
+$('how').onclick=()=>toast('Joystick: mover · ATIRAR: disparar · Recarregar: munição');
+document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{let k=b.dataset.buy,cost={health:50,damage:80,ammo:40}[k];if(coins<cost){toast('Moedas insuficientes');return}coins-=cost;if(k==='health'){maxHp+=25;hp=Math.min(maxHp,hp+25)}if(k==='damage')damage+=10;if(k==='ammo')reserve+=60;updateHud();toast('Melhoria comprada!')});
+$('fire').addEventListener('pointerdown',e=>{e.preventDefault();pointerDown=true;shoot();$('fire').setPointerCapture(e.pointerId)});$('fire').addEventListener('pointerup',()=>pointerDown=false);$('fire').addEventListener('pointercancel',()=>pointerDown=false);
+$('reload').onclick=reload;$('jump').onclick=()=>{if(player){player.inv=.8;toast('Esquiva!')}};addEventListener('keydown',e=>{keys[e.key]=true;if(e.key.toLowerCase()==='r')reload();if(e.code==='Space'&&player)player.inv=.8});addEventListener('keyup',e=>keys[e.key]=false);
+let stick=$('stick'),nub=$('nub'),sid=null;function stickMove(e){let r=stick.getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2),m=Math.min(42,Math.hypot(x,y)),a=Math.atan2(y,x);move={x:Math.cos(a)*m/42,y:Math.sin(a)*m/42};nub.style.transform=`translate(${move.x*38}px,${move.y*38}px)`}stick.addEventListener('pointerdown',e=>{sid=e.pointerId;stick.setPointerCapture(sid);stickMove(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===sid)stickMove(e)});function stopStick(){sid=null;move={x:0,y:0};nub.style.transform=''}stick.addEventListener('pointerup',stopStick);stick.addEventListener('pointercancel',stopStick);
+c.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&running){aim.x=(e.clientX-player.x);aim.y=(e.clientY-player.y);let d=Math.hypot(aim.x,aim.y)||1;aim.x/=d;aim.y/=d;shoot()}});
+draw();
+})();
+</script></body></html>
